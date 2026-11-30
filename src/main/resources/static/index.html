@@ -1035,6 +1035,16 @@
     updateProgress();
   }
 
+  // Preselect from the link, e.g. from the portal tiles: ?tsd=d2 (optionally &d2=csp-to-csp)
+  (function preselectFromUrl() {
+    const p = new URLSearchParams(location.search);
+    const kind = (p.get('tsd') || '').toLowerCase();
+    if (kind === 'd1' || kind === 'd2') document.getElementById('tsdKind').value = kind;
+    const d2 = (p.get('d2') || '').toLowerCase();
+    const opt = document.querySelector('#d2Type option[value="' + d2 + '"]');
+    if (opt && !opt.disabled) document.getElementById('d2Type').value = d2;
+  })();
+
   buildMonthPickers();
   document.querySelectorAll('#mode-d2 .usage-grid input, #csp_currency, #csp_fx, #csp_discount').forEach(el => {
     el.addEventListener('input', updateCspCalc);
