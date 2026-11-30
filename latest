@@ -1,0 +1,27 @@
+Latest deploy commands (run in Azure Cloud Shell, Bash)
+=======================================================
+
+1. Portal (centralized-portal): puts the D1/D2 tile links live
+
+cd ~/centralized-portal && git pull && bash Deployment/scripts/deploy.sh -e demo
+
+
+2. TSD Generator: preselects D1/D2 when opened from the portal tiles
+   (waits about 2 minutes for the GitHub build first)
+
+cd ~/TSD-generator && git pull && bash Deployment/scripts/deploy.sh -e demo
+
+
+If Cloud Shell was reset and a folder is missing ("No such file or directory"), clone it first:
+
+cd ~ && git clone https://github.com/TTNS-Deployments/centralized-portal.git
+cd ~ && git clone https://github.com/TTNS-Deployments/TSD-generator.git
+
+
+Links
+-----
+TSD Generator:          https://tsdgen-demo-3lot4e-web.azurewebsites.net
+  opened as D1:         https://tsdgen-demo-3lot4e-web.azurewebsites.net/?tsd=d1
+  opened as D2:         https://tsdgen-demo-3lot4e-web.azurewebsites.net/?tsd=d2
+Portal repo:            https://github.com/TTNS-Deployments/centralized-portal
+TSD Generator repo:     https://github.com/TTNS-Deployments/TSD-generator
