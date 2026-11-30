@@ -135,12 +135,13 @@ say "Configuring the web app"
 az webapp update -g "$RESOURCE_GROUP" -n "$APP_NAME" --https-only true -o none
 # On start: the Java image has no curl/wget/tar, so Java itself downloads and unpacks the pinned package.
 # The downloader's source (Deployment/bootstrap/Boot.java) is in the TSD_BOOTSTRAP app setting; it is written
-# to /tmp and run as a single-file Java program, then the jar is started on port 8080 with a capped heap.
+# to /tmp and run as a single-file Java program, then the jar is started on port 80 with a capped heap.
+# Port 80: the built-in Java SE image always routes traffic to port 80 (it ignores WEBSITES_PORT).
 # Boot.java keeps the last unpacked copy if a download fails.
 az webapp config set -g "$RESOURCE_GROUP" -n "$APP_NAME" -o none \
   --always-on true \
   --ftps-state Disabled \
-  --startup-file 'printf "%s" "$TSD_BOOTSTRAP" > /tmp/Boot.java && java /tmp/Boot.java && cd /home/site/wwwroot/app && exec java -Xmx$JAVA_MAX_HEAP -jar app.jar --server.port=8080'
+  --startup-file 'printf "%s" "$TSD_BOOTSTRAP" > /tmp/Boot.java && java /tmp/Boot.java && cd /home/site/wwwroot/app && exec java -Xmx$JAVA_MAX_HEAP -jar app.jar --server.port=80'
 
 BOOT_FILE="$SCRIPT_DIR/../bootstrap/Boot.java"
 [ -f "$BOOT_FILE" ] || fail "Missing $BOOT_FILE"
@@ -151,7 +152,6 @@ SETTINGS=(
   TSD_BOOTSTRAP="$BOOTSTRAP"
   TSD_COMMIT="$SHA"
   JAVA_MAX_HEAP="$JAVA_MAX_HEAP"
-  WEBSITES_PORT=8080
   WEBSITES_CONTAINER_START_TIME_LIMIT=600
   SCM_DO_BUILD_DURING_DEPLOYMENT=false
 )
@@ -171,6 +171,8 @@ fi
 
 say "Pointing the app at $TAG"
 az webapp config appsettings set -g "$RESOURCE_GROUP" -n "$APP_NAME" -o none --settings "${SETTINGS[@]}"
+# Earlier versions set WEBSITES_PORT=8080; the Java SE image routes to port 80 regardless, so remove it
+az webapp config appsettings delete -g "$RESOURCE_GROUP" -n "$APP_NAME" --setting-names WEBSITES_PORT -o none
 
 say "Restarting"
 az webapp restart -g "$RESOURCE_GROUP" -n "$APP_NAME" -o none
